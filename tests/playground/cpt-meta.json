@@ -1,0 +1,13 @@
+{
+  "landingPage": "/",
+  "steps": [
+    {
+      "step": "activatePlugin",
+      "pluginPath": "verdix-reviews/verdix-reviews.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/scripts/cpt-meta.php';"
+    }
+  ]
+}

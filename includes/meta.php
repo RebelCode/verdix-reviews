@@ -24,6 +24,17 @@ function verdix_register_meta() {
 }
 add_action( 'init', 'verdix_register_meta' );
 
+// The REST API only saves registered meta for post types that support custom
+// fields, so the block editor would drop reviews on types that lack it.
+function verdix_add_custom_fields_support() {
+	foreach ( verdix_get_post_types() as $post_type ) {
+		if ( post_type_exists( $post_type ) && ! post_type_supports( $post_type, 'custom-fields' ) ) {
+			add_post_type_support( $post_type, 'custom-fields' );
+		}
+	}
+}
+add_action( 'init', 'verdix_add_custom_fields_support', 99 );
+
 function verdix_rest_hide_protected_review( $response, $post ) {
 	if ( ! verdix_can_view_review( $post ) && isset( $response->data['meta']['_verdix_review'] ) ) {
 		$response->data['meta']['_verdix_review'] = '';
