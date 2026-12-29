@@ -101,6 +101,7 @@ Yes. By default Verdix adds the review to the SEO plugin's schema graph. You can
 * Fixed: rating sort stays correct when reviews are saved in the block editor or removed.
 * Fixed: reviews of private, draft and password-protected posts no longer show up in lists, shortcodes or the REST API.
 * Fixed: settings saved on one tab no longer reset the other.
+* Fixed: reviews save from the block editor on every enabled custom post type.
 
 = 2.1.0 =
 * New: Schema check panel in the editor, with Rich Results Test link and warnings for review types Google won't show stars for.
