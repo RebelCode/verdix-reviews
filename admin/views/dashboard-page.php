@@ -7,7 +7,7 @@ global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $totals = $wpdb->get_row(
 	$wpdb->prepare(
-		"SELECT COUNT(DISTINCT pm.post_id) AS total, AVG(CAST(rs.meta_value AS DECIMAL(4,2))) AS average
+		"SELECT COUNT(DISTINCT pm.post_id) AS total, AVG(NULLIF(CAST(rs.meta_value AS DECIMAL(4,2)), 0)) AS average
 		FROM {$wpdb->postmeta} pm
 		INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 		LEFT JOIN {$wpdb->postmeta} rs ON rs.post_id = pm.post_id AND rs.meta_key = %s
@@ -181,9 +181,20 @@ if ( ! empty( $recent_ids ) ) {
 						</tbody>
 					</table>
 					<p class="verdix-panel__footer">
-						<a href="<?php echo esc_url( admin_url( 'edit.php?orderby=verdix_rating&order=DESC' ) ); ?>">
-							<?php esc_html_e( 'View all reviewed posts', 'verdix-reviews' ); ?> &rarr;
-						</a>
+						<?php esc_html_e( 'View all reviewed:', 'verdix-reviews' ); ?>
+						<?php $separator = ''; ?>
+						<?php foreach ( verdix_get_post_types() as $type_slug ) : ?>
+							<?php
+							$type_object = get_post_type_object( $type_slug );
+							if ( ! $type_object || ! $type_object->show_ui ) {
+								continue;
+							}
+							$list_url = admin_url( 'edit.php?post_type=' . $type_slug . '&orderby=verdix_rating&order=DESC' );
+							?>
+							<?php echo wp_kses_post( $separator ); ?>
+							<a href="<?php echo esc_url( $list_url ); ?>"><?php echo esc_html( $type_object->labels->name ); ?></a>
+							<?php $separator = '<span class="verdix-panel__footer-sep">&middot;</span>'; ?>
+						<?php endforeach; ?>
 					</p>
 				<?php endif; ?>
 			</div>
