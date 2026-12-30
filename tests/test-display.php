@@ -6,6 +6,8 @@ define( 'ABSPATH', __DIR__ );
 function add_action() {}
 function add_filter() {}
 function add_shortcode() {}
+function get_post( $id ) { return (object) array( 'ID' => $id ); }
+function get_post_meta() { return $GLOBALS['verdix_test_stored']; }
 function __( $s ) { return $s; }
 function apply_filters( $hook, $value ) { return $value; }
 function number_format_i18n( $n, $decimals = 0 ) { return number_format( $n, $decimals ); }
@@ -25,10 +27,11 @@ function check( $label, $want, $got ) {
 	}
 }
 
-check( 'no review', false, verdix_has_rating( null ) );
-check( 'blank editor default', false, verdix_has_rating( array( 'rating' => 0, 'heading' => 'x', 'pros' => array() ) ) );
-check( 'zero with summary', true, verdix_has_rating( array( 'rating' => 0, 'summary' => 'Broke' ) ) );
-check( 'scored', true, verdix_has_rating( array( 'rating' => 0.5 ) ) );
+// A stored 0 is also what an unscored review holds, so neither may publish a rating.
+foreach ( array( 'stored 0' => '{"rating":0,"summary":"Broke"}', 'no score' => '{"summary":"Broke"}' ) as $label => $stored ) {
+	$GLOBALS['verdix_test_stored'] = $stored;
+	check( "$label emits no schema", null, verdix_get_schema_review( 1 ) );
+}
 
 $schema = array(
 	'49.99'        => '49.99',

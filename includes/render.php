@@ -255,7 +255,7 @@ function verdix_enqueue_frontend_styles() {
 	$post_id = get_the_ID();
 	$review  = verdix_get_review( $post_id );
 
-	if ( ! verdix_has_rating( $review ) ) {
+	if ( ! $review || empty( $review['rating'] ) ) {
 		return;
 	}
 
@@ -285,7 +285,7 @@ function verdix_auto_insert_content( $content ) {
 	}
 
 	$review = verdix_get_review( $post_id );
-	if ( ! verdix_has_rating( $review ) || ! verdix_can_view_review( $post_id ) ) {
+	if ( ! $review || empty( $review['rating'] ) || ! verdix_can_view_review( $post_id ) ) {
 		return $content;
 	}
 

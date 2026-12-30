@@ -444,7 +444,7 @@ function verdix_render_post_column( $column, $post_id ) {
 	}
 
 	$review = verdix_get_review( $post_id );
-	if ( ! verdix_has_rating( $review ) ) {
+	if ( ! $review || empty( $review['rating'] ) ) {
 		echo '<span class="verdix-col-empty">&mdash;</span>';
 		return;
 	}
@@ -501,7 +501,7 @@ function verdix_column_orderby( $query ) {
  * through the block editor or removed earlier don't leave a stale value behind.
  */
 function verdix_maybe_backfill_rating_sort() {
-	if ( get_option( 'verdix_rating_sort_zero_synced' ) ) {
+	if ( get_option( 'verdix_rating_sort_synced' ) ) {
 		return;
 	}
 	if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
@@ -532,7 +532,7 @@ function verdix_maybe_backfill_rating_sort() {
 		verdix_sync_rating_sort( 0, (int) $pid, '_verdix_review' );
 	}
 
-	update_option( 'verdix_rating_sort_zero_synced', 1 );
+	update_option( 'verdix_rating_sort_synced', 1 );
 }
 add_action( 'admin_init', 'verdix_maybe_backfill_rating_sort' );
 

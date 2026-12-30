@@ -102,19 +102,11 @@ function verdix_box_is_displayed( $post, $review ) {
 	return (bool) apply_filters( 'verdix_box_is_displayed', $shown, $post, $review );
 }
 
-// A score of 0 counts as a rating once the review has something to show with it.
-function verdix_has_rating( $review ) {
-	if ( ! $review ) {
-		return false;
-	}
-	return ! empty( $review['rating'] ) || ! empty( $review['summary'] ) || ! empty( $review['pros'] ) || ! empty( $review['cons'] );
-}
-
 function verdix_get_schema_review( $post_id ) {
 	$post   = get_post( $post_id );
 	$review = $post ? verdix_get_review( $post->ID ) : null;
 
-	if ( ! verdix_has_rating( $review ) || ! verdix_can_view_review( $post ) || ! verdix_box_is_displayed( $post, $review ) ) {
+	if ( ! $review || empty( $review['rating'] ) || ! verdix_can_view_review( $post ) || ! verdix_box_is_displayed( $post, $review ) ) {
 		return null;
 	}
 
@@ -346,7 +338,7 @@ function verdix_sync_rating_sort( $meta_id, $post_id, $meta_key ) {
 	}
 
 	$review = verdix_get_review( $post_id );
-	if ( ! verdix_has_rating( $review ) ) {
+	if ( ! $review || empty( $review['rating'] ) ) {
 		delete_post_meta( $post_id, '_verdix_rating_sort' );
 		return;
 	}

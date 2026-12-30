@@ -117,8 +117,8 @@ function verdix_schema_check( $post_id ) {
 		return $issues;
 	}
 
-	if ( ! verdix_has_rating( $review ) ) {
-		$add( 'error', 'rating_missing', __( 'No rating set. Add a score, summary, pros or cons to print schema.', 'verdix-reviews' ) );
+	if ( empty( $review['rating'] ) ) {
+		$add( 'error', 'rating_missing', __( 'No rating set. Verdix prints no schema until the rating is above zero.', 'verdix-reviews' ) );
 		return $issues;
 	}
 

@@ -11,7 +11,7 @@ function verdix_schema_stop_applies( $source ) {
 	}
 
 	$review = verdix_get_review( get_queried_object_id() );
-	return verdix_has_rating( $review );
+	return $review && ! empty( $review['rating'] );
 }
 
 function verdix_stop_ultimate_blocks_schema( $schema ) {
