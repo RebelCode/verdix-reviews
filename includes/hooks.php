@@ -68,6 +68,24 @@ function verdix_get_migration_sources() {
 	return apply_filters( 'verdix_migration_sources', $sources );
 }
 
+function verdix_pending_migration_posts( $posts ) {
+	update_meta_cache( 'post', wp_list_pluck( $posts, 'ID' ) );
+
+	return array_values(
+		array_filter(
+			$posts,
+			function ( $post ) {
+				return ! verdix_post_has_verdix_data( $post->ID );
+			}
+		)
+	);
+}
+
+function verdix_admin_title( $post_id ) {
+	$title = get_the_title( $post_id );
+	return '' !== trim( $title ) ? $title : __( '(no title)', 'verdix-reviews' );
+}
+
 /**
  * Count posts migratable across every registered source.
  *
@@ -83,7 +101,7 @@ function verdix_count_all_migratable() {
 	foreach ( verdix_get_migration_sources() as $source ) {
 		if ( isset( $source['detect'] ) && is_callable( $source['detect'] ) ) {
 			$posts  = call_user_func( $source['detect'] );
-			$total += is_array( $posts ) ? count( $posts ) : 0;
+			$total += is_array( $posts ) ? count( verdix_pending_migration_posts( $posts ) ) : 0;
 		}
 	}
 	set_transient( 'verdix_migratable_count', $total, HOUR_IN_SECONDS );

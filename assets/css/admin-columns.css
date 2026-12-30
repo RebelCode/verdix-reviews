@@ -5,12 +5,13 @@
  */
 
 .column-verdix_rating {
-	width: 120px;
+	width: 150px;
 }
 
 .verdix-col-rating {
 	display: inline-flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 4px;
 	white-space: nowrap;
 }

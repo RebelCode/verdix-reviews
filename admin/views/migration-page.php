@@ -15,7 +15,8 @@ foreach ( $sources as $source_key => $source_config ) {
 	$detected[ $source_key ] = array(
 		'config' => $source_config,
 		'posts'  => $posts,
-		'total'  => count( $posts ),
+		'total'   => count( $posts ),
+		'pending' => count( verdix_pending_migration_posts( $posts ) ),
 	);
 }
 
@@ -37,7 +38,7 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 			<?php esc_html_e( 'Verdix Reviews can import review data from the plugins listed below. Your site is scanned automatically; sources with matching data let you review and migrate each post before any changes are saved.', 'verdix-reviews' ); ?>
 		</p>
 
-		<table class="wp-list-table widefat striped" style="margin-top: 12px;">
+		<table class="widefat striped verdix-migrate-table" style="margin-top: 12px;">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Source plugin', 'verdix-reviews' ); ?></th>
@@ -48,12 +49,17 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 			<tbody>
 				<?php foreach ( $detected as $source_key => $info ) : ?>
 					<tr>
-						<td><strong><?php echo esc_html( $info['config']['label'] ); ?></strong></td>
-						<td>
-							<?php if ( $info['total'] > 0 ) : ?>
+						<td data-label="<?php esc_attr_e( 'Source plugin', 'verdix-reviews' ); ?>"><strong><?php echo esc_html( $info['config']['label'] ); ?></strong></td>
+						<td data-label="<?php esc_attr_e( 'Status', 'verdix-reviews' ); ?>">
+							<?php if ( $info['pending'] > 0 ) : ?>
 								<span class="verdix-migrate-badge verdix-migrate-badge--ready">
 									<span class="dashicons dashicons-yes-alt"></span>
 									<?php esc_html_e( 'Data detected', 'verdix-reviews' ); ?>
+								</span>
+							<?php elseif ( $info['total'] > 0 ) : ?>
+								<span class="verdix-migrate-badge verdix-migrate-badge--ready">
+									<span class="dashicons dashicons-yes-alt"></span>
+									<?php esc_html_e( 'All migrated', 'verdix-reviews' ); ?>
 								</span>
 							<?php else : ?>
 								<span class="verdix-migrate-badge verdix-migrate-badge--none">
@@ -62,7 +68,7 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 								</span>
 							<?php endif; ?>
 						</td>
-						<td><?php echo esc_html( $info['total'] ); ?></td>
+						<td data-label="<?php esc_attr_e( 'Posts found', 'verdix-reviews' ); ?>"><?php echo esc_html( number_format_i18n( $info['total'] ) ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -83,6 +89,13 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 		$source_config = $info['config'];
 		$posts         = $info['posts'];
 		$total         = $info['total'];
+		$pending       = $info['pending'];
+		$per_page      = 50;
+		$page_arg      = 'paged_' . $source_key;
+		$pages         = (int) ceil( $total / $per_page );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- pagination only.
+		$page  = max( 1, min( $pages, isset( $_GET[ $page_arg ] ) ? absint( $_GET[ $page_arg ] ) : 1 ) );
+		$posts = array_slice( $posts, ( $page - 1 ) * $per_page, $per_page );
 		?>
 
 		<div class="verdix-panel">
@@ -94,19 +107,21 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 			</h2>
 			<p>
 				<?php
-				/* translators: %1$d: number of posts, %2$s: source label */
-				echo esc_html( sprintf( _n( 'Found %1$d post with %2$s data.', 'Found %1$d posts with %2$s data.', $total, 'verdix-reviews' ), $total, $source_config['label'] ) );
+				/* translators: %1$s: number of posts, %2$s: source label */
+				echo esc_html( sprintf( _n( 'Found %1$s post with %2$s data.', 'Found %1$s posts with %2$s data.', $total, 'verdix-reviews' ), number_format_i18n( $total ), $source_config['label'] ) );
 				?>
 			</p>
 
-			<p>
-				<button type="button" class="button button-primary verdix-migrate-all-btn" data-source="<?php echo esc_attr( $source_key ); ?>">
-					<?php
-					/* translators: %d: number of posts */
-					echo esc_html( sprintf( __( 'Migrate all (%d posts)', 'verdix-reviews' ), $total ) );
-					?>
-				</button>
-			</p>
+			<?php if ( $pending > 0 ) : ?>
+				<p>
+					<button type="button" class="button button-primary verdix-migrate-all-btn" data-source="<?php echo esc_attr( $source_key ); ?>">
+						<?php
+						/* translators: %s: number of posts */
+						echo esc_html( sprintf( _n( 'Migrate all (%s post)', 'Migrate all (%s posts)', $pending, 'verdix-reviews' ), number_format_i18n( $pending ) ) );
+						?>
+					</button>
+				</p>
+			<?php endif; ?>
 
 			<?php if ( ! empty( $source_config['replace'] ) ) : ?>
 				<p>
@@ -130,7 +145,7 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 				</p>
 			<?php endif; ?>
 
-			<table class="wp-list-table widefat fixed striped">
+			<table class="widefat fixed striped verdix-migrate-table">
 				<thead>
 					<tr>
 						<th style="width: 50px;"><?php esc_html_e( 'ID', 'verdix-reviews' ); ?></th>
@@ -149,19 +164,19 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 						$row_data = is_callable( $source_config['row_data'] ) ? call_user_func( $source_config['row_data'], $post ) : array();
 						?>
 						<tr id="verdix-migrate-row-<?php echo esc_attr( $post->ID ); ?>">
-							<td><?php echo esc_html( $post->ID ); ?></td>
-							<td><a href="<?php echo esc_url( get_edit_post_link( $post->ID ) ); ?>"><?php echo esc_html( get_the_title( $post->ID ) ); ?></a></td>
+							<td data-label="<?php esc_attr_e( 'ID', 'verdix-reviews' ); ?>"><?php echo esc_html( $post->ID ); ?></td>
+							<td data-label="<?php esc_attr_e( 'Post title', 'verdix-reviews' ); ?>"><a href="<?php echo esc_url( get_edit_post_link( $post->ID ) ); ?>"><?php echo esc_html( verdix_admin_title( $post->ID ) ); ?></a></td>
 							<?php foreach ( $source_config['columns'] as $col ) : ?>
-								<td><?php echo isset( $row_data[ $col ] ) ? wp_kses_post( $row_data[ $col ] ) : '-'; ?></td>
+								<td data-label="<?php echo esc_attr( ucfirst( $col ) ); ?>"><?php echo isset( $row_data[ $col ] ) ? wp_kses_post( $row_data[ $col ] ) : '-'; ?></td>
 							<?php endforeach; ?>
-							<td class="verdix-migrate-status">
+							<td class="verdix-migrate-status" data-label="<?php esc_attr_e( 'Status', 'verdix-reviews' ); ?>">
 								<?php if ( $already ) : ?>
 									<span style="color: #0073aa;"><?php esc_html_e( 'Already migrated', 'verdix-reviews' ); ?></span>
 								<?php else : ?>
 									<span style="color: #999;"><?php esc_html_e( 'Pending', 'verdix-reviews' ); ?></span>
 								<?php endif; ?>
 							</td>
-							<td>
+							<td data-label="<?php esc_attr_e( 'Action', 'verdix-reviews' ); ?>">
 								<?php if ( ! $already ) : ?>
 									<button type="button" class="button button-small verdix-migrate-single"
 										data-post-id="<?php echo esc_attr( $post->ID ); ?>"
@@ -176,6 +191,23 @@ $total_migratable = array_sum( wp_list_pluck( $detected, 'total' ) );
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+
+			<?php if ( $pages > 1 ) : ?>
+				<p class="verdix-migrate-pages">
+					<?php
+					echo wp_kses_post(
+						paginate_links(
+							array(
+								'base'    => esc_url_raw( add_query_arg( $page_arg, '%#%' ) ),
+								'format'  => '',
+								'current' => $page,
+								'total'   => $pages,
+							)
+						)
+					);
+					?>
+				</p>
+			<?php endif; ?>
 		</div>
 	<?php endforeach; ?>
 </div>

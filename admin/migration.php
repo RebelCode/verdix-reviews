@@ -64,10 +64,8 @@ function verdix_ajax_migration_ids() {
 	}
 
 	$ids = array();
-	foreach ( call_user_func( $sources[ $source ]['detect'] ) as $post ) {
-		if ( ! verdix_post_has_verdix_data( $post->ID ) ) {
-			$ids[] = $post->ID;
-		}
+	foreach ( verdix_pending_migration_posts( call_user_func( $sources[ $source ]['detect'] ) ) as $post ) {
+		$ids[] = $post->ID;
 	}
 
 	wp_send_json_success( array( 'ids' => $ids ) );

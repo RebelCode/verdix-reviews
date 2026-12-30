@@ -7,7 +7,7 @@ global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $totals = $wpdb->get_row(
 	$wpdb->prepare(
-		"SELECT COUNT(DISTINCT pm.post_id) AS total, AVG(NULLIF(CAST(rs.meta_value AS DECIMAL(4,2)), 0)) AS average
+		"SELECT COUNT(DISTINCT pm.post_id) AS total, AVG(CAST(rs.meta_value AS DECIMAL(4,2))) AS average
 		FROM {$wpdb->postmeta} pm
 		INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 		LEFT JOIN {$wpdb->postmeta} rs ON rs.post_id = pm.post_id AND rs.meta_key = %s
@@ -24,7 +24,7 @@ $totals = $wpdb->get_row(
 	)
 );
 $total_reviews = $totals ? (int) $totals->total : 0;
-$avg_rating    = $totals && null !== $totals->average ? round( (float) $totals->average, 1 ) : 0;
+$avg_rating    = $totals && null !== $totals->average ? round( (float) $totals->average, 1 ) : null;
 
 // Get recent reviews.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -57,7 +57,8 @@ $latest_review_title = '';
 if ( ! empty( $recent_ids ) ) {
 	$latest_post = get_post( $recent_ids[0] );
 	if ( $latest_post ) {
-		$latest_gmt = strtotime( $latest_post->post_modified_gmt );
+		// Drafts and pending posts can have an empty post_modified_gmt, so read the local column.
+		$latest_gmt = get_post_timestamp( $latest_post, 'modified' );
 		if ( $latest_gmt ) {
 			/* translators: %s: human-readable time difference, e.g. "2 days". */
 			$latest_review_label = sprintf( __( '%s ago', 'verdix-reviews' ), human_time_diff( $latest_gmt ) );
@@ -79,7 +80,7 @@ if ( ! empty( $recent_ids ) ) {
 			<div class="verdix-stat-card">
 				<div class="verdix-stat-card__icon dashicons dashicons-edit"></div>
 				<div class="verdix-stat-card__content">
-					<span class="verdix-stat-card__value"><?php echo esc_html( $total_reviews ); ?></span>
+					<span class="verdix-stat-card__value"><?php echo esc_html( number_format_i18n( $total_reviews ) ); ?></span>
 					<span class="verdix-stat-card__label"><?php esc_html_e( 'Total reviews', 'verdix-reviews' ); ?></span>
 				</div>
 			</div>
@@ -87,7 +88,11 @@ if ( ! empty( $recent_ids ) ) {
 			<div class="verdix-stat-card">
 				<div class="verdix-stat-card__icon dashicons dashicons-star-filled"></div>
 				<div class="verdix-stat-card__content">
-					<span class="verdix-stat-card__value"><?php echo esc_html( $avg_rating ); ?><small>/5</small></span>
+					<span class="verdix-stat-card__value"><?php if ( null === $avg_rating ) : ?>
+							&mdash;
+						<?php else : ?>
+							<?php echo esc_html( number_format_i18n( $avg_rating, floor( $avg_rating ) === $avg_rating ? 0 : 1 ) ); ?><small>/5</small>
+						<?php endif; ?></span>
 					<span class="verdix-stat-card__label"><?php esc_html_e( 'Average rating', 'verdix-reviews' ); ?></span>
 				</div>
 			</div>
@@ -95,7 +100,7 @@ if ( ! empty( $recent_ids ) ) {
 			<div class="verdix-stat-card">
 				<div class="verdix-stat-card__icon dashicons dashicons-migrate"></div>
 				<div class="verdix-stat-card__content">
-					<span class="verdix-stat-card__value"><?php echo esc_html( $wp_review_count ); ?></span>
+					<span class="verdix-stat-card__value"><?php echo esc_html( number_format_i18n( $wp_review_count ) ); ?></span>
 					<span class="verdix-stat-card__label">
 						<?php if ( $wp_review_count > 0 ) : ?>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=verdix-migration' ) ); ?>">
@@ -126,8 +131,8 @@ if ( ! empty( $recent_ids ) ) {
 					<?php if ( $total_reviews > 10 ) : ?>
 						<span class="verdix-panel__title-meta">
 							<?php
-							/* translators: %d: total number of reviews */
-							echo esc_html( sprintf( __( 'showing 10 of %d', 'verdix-reviews' ), $total_reviews ) );
+							/* translators: %s: total number of reviews */
+							echo esc_html( sprintf( __( 'showing 10 of %s', 'verdix-reviews' ), number_format_i18n( $total_reviews ) ) );
 							?>
 						</span>
 					<?php endif; ?>
@@ -161,7 +166,7 @@ if ( ! empty( $recent_ids ) ) {
 								<tr>
 									<td>
 										<a href="<?php echo esc_url( get_edit_post_link( $pid ) ); ?>">
-											<?php echo esc_html( get_the_title( $pid ) ); ?>
+											<?php echo esc_html( verdix_admin_title( $pid ) ); ?>
 										</a>
 									</td>
 									<td><strong><?php echo esc_html( $display ); ?></strong></td>
@@ -195,7 +200,7 @@ if ( ! empty( $recent_ids ) ) {
 						<span class="dashicons dashicons-migrate"></span>
 						<?php esc_html_e( 'Migration tools', 'verdix-reviews' ); ?>
 						<?php if ( $wp_review_count > 0 ) : ?>
-							<span class="verdix-badge verdix-badge--count"><?php echo esc_html( $wp_review_count ); ?></span>
+							<span class="verdix-badge verdix-badge--count"><?php echo esc_html( number_format_i18n( $wp_review_count ) ); ?></span>
 						<?php endif; ?>
 					</a>
 					<a href="<?php echo esc_url( admin_url( 'post-new.php' ) ); ?>" class="verdix-quick-link">

@@ -256,15 +256,57 @@
 	color: #888;
 	text-transform: uppercase;
 	letter-spacing: 0.3px;
-	padding: 8px 0;
+	padding: 8px 12px 8px 0;
 	border-bottom: 1px solid #f0f0f0;
 }
 
 .verdix-table td {
-	padding: 10px 0;
+	padding: 10px 12px 10px 0;
 	border-bottom: 1px solid #f7f7f7;
 	font-size: 13px;
 	color: #333;
+}
+
+.verdix-table th:last-child,
+.verdix-table td:last-child {
+	padding-right: 0;
+}
+
+.verdix-table td:first-child {
+	overflow-wrap: anywhere;
+}
+
+.verdix-table td:nth-child(2) {
+	white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+	.verdix-table thead {
+		display: none;
+	}
+
+	.verdix-table,
+	.verdix-table tbody {
+		display: block;
+	}
+
+	.verdix-table tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 12px;
+		padding: 10px 0;
+		border-bottom: 1px solid #f0f0f0;
+	}
+
+	.verdix-table td {
+		padding: 0;
+		border: 0;
+	}
+
+	.verdix-table td:first-child {
+		flex: 1 1 100%;
+	}
 }
 
 .verdix-table tr:last-child td {
@@ -478,4 +520,50 @@
 .verdix-migrate-badge--none {
 	background: #f0f0f1;
 	color: #646970;
+}
+
+.verdix-migrate-table td,
+.verdix-migrate-table td * {
+	overflow-wrap: anywhere;
+}
+.verdix-migrate-pages {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+@media (max-width: 782px) {
+	.verdix-migrate-table thead {
+		display: none;
+	}
+
+	.verdix-migrate-table,
+	.verdix-migrate-table tbody,
+	.verdix-migrate-table tr,
+	.verdix-migrate-table td {
+		display: block;
+		width: auto;
+	}
+
+	.verdix-migrate-table tr {
+		padding: 6px 0;
+	}
+
+	.verdix-migrate-table td {
+		display: grid;
+		grid-template-columns: minmax(0, 7em) minmax(0, 1fr);
+		gap: 10px;
+		padding: 4px 10px;
+	}
+
+	.verdix-migrate-table td::before {
+		content: attr(data-label);
+		color: #646970;
+		font-weight: 600;
+	}
+
+	.verdix-migrate-table td > * {
+		justify-self: start;
+	}
 }
