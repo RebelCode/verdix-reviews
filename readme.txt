@@ -96,10 +96,17 @@ Yes. By default Verdix adds the review to the SEO plugin's schema graph. You can
 * New: Review List block and `[verdix_list]` shortcode for top rated and latest reviews.
 * New: Pros and cons notes, brand, SKU, GTIN and MPN fields, and per-offer availability and price validity in the schema.
 * New: Remove review data button in the block sidebar.
+* New: Review box text, buttons and prices stay readable with dark or pale custom colors.
+* New: Dashboard links to the reviewed list of every review post type.
+* Changed: Schema prices are output as plain numbers, the rating scale starts at 0, and "Last tested" sets dateModified when it's later than the publish date.
+* Fixed: long links and words wrap inside the review box.
+* Fixed: large prices show thousands separators, and prices written with symbols or words show as typed.
+* Fixed: dashboard, migration screen and rating column display correctly with large numbers, long titles and narrow screens.
+* Fixed: migration counts cover only posts still waiting to be migrated.
 * Fixed: reviews with accents or quotes saved from the meta box, REST API, abilities and migration lost characters.
 * Fixed: post types that already had reviews stay enabled after updating.
 * Fixed: rating sort stays correct when reviews are saved in the block editor or removed.
-* Fixed: reviews of private, draft and password-protected posts no longer show up in lists, shortcodes or the REST API.
+* Security: reviews of private, draft and password-protected posts stay hidden in lists, shortcodes and the REST API.
 * Fixed: settings saved on one tab no longer reset the other.
 * Fixed: reviews save from the block editor on every enabled custom post type.
 
@@ -141,6 +148,9 @@ Yes. By default Verdix adds the review to the SEO plugin's schema graph. You can
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Security: reviews of unpublished and protected posts stay hidden from visitors. Also fixes lost characters in saved reviews and settings resetting across tabs.
 
 = 2.1.0 =
 Review schema no longer includes an aggregateRating built from your own score, which Google treats as invalid. Check one review with the new Schema check panel after updating.
