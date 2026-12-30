@@ -176,7 +176,7 @@ function verdix_build_schema( $post_id, $review ) {
 				'@type'       => 'Rating',
 				'ratingValue' => (string) $schema_rating,
 				'bestRating'  => '5',
-				'worstRating' => '1',
+				'worstRating' => '0',
 			),
 		),
 	);
@@ -222,7 +222,7 @@ function verdix_build_schema( $post_id, $review ) {
 	// Add datePublished.
 	$schema['review']['datePublished'] = get_the_date( 'c', $post_id );
 
-	if ( ! empty( $review['last_tested'] ) ) {
+	if ( ! empty( $review['last_tested'] ) && $review['last_tested'] > get_the_date( 'Y-m-d', $post_id ) ) {
 		$schema['review']['dateModified'] = $review['last_tested'];
 	}
 
@@ -298,15 +298,17 @@ function verdix_schema_offers( $default_url, $review, $availability = '' ) {
 	$items = array();
 
 	foreach ( verdix_get_offers( $review ) as $offer ) {
-		if ( '' === (string) $offer['price'] ) {
+		$currency = ! empty( $offer['currency'] ) ? $offer['currency'] : 'USD';
+		$price    = verdix_schema_price( $offer['price'], $currency );
+		if ( '' === $price ) {
 			continue;
 		}
 
 		$item = array(
 			'@type'         => 'Offer',
 			'url'           => $offer['href'] ? $offer['href'] : $default_url,
-			'price'         => $offer['price'],
-			'priceCurrency' => ! empty( $offer['currency'] ) ? $offer['currency'] : 'USD',
+			'price'         => $price,
+			'priceCurrency' => $currency,
 		);
 		$offer_availability = ! empty( $offer['availability'] ) ? $offer['availability'] : $availability;
 		if ( $offer_availability ) {

@@ -157,5 +157,52 @@ function verdix_offer_rel( $offer, $review ) {
 }
 
 function verdix_format_price( $price, $currency ) {
+	$price = trim( (string) $price );
+
+	// Words, symbols and a typed currency code are shown exactly as written.
+	if ( ! preg_match( '/\d/', $price ) || preg_match( '/\p{Sc}/u', $price ) || ( $currency && false !== stripos( $price, $currency ) ) ) {
+		return $price;
+	}
+
+	if ( preg_match( '/^\d{4,}(\.\d{2})?$/', $price ) ) {
+		$price = number_format_i18n( (float) $price, false === strpos( $price, '.' ) ? 0 : 2 );
+	}
+
 	return trim( $currency . ' ' . $price );
+}
+
+// Schema.org wants a bare decimal. Ambiguous or wordy prices return '' and stay out of the markup.
+function verdix_schema_price( $price, $currency ) {
+	$symbols = array(
+		'USD' => '$',
+		'CAD' => '$',
+		'AUD' => '$',
+		'NZD' => '$',
+		'EUR' => '€',
+		'GBP' => '£',
+		'JPY' => '¥',
+		'INR' => '₹',
+	);
+	$marks   = array( preg_quote( $currency, '/' ) );
+	if ( isset( $symbols[ $currency ] ) ) {
+		$marks[] = preg_quote( $symbols[ $currency ], '/' );
+	}
+	$mark  = '(?:' . implode( '|', $marks ) . ')';
+	$space = '[\s\x{00A0}\x{202F}]*';
+	$price = preg_replace( "/^{$space}(?:{$mark}{$space})?|{$space}(?:{$mark}{$space})?$/iu", '', (string) $price );
+
+	if ( preg_match( '/^\d+(\.\d{1,2})?$/', $price ) ) {
+		return $price;
+	}
+	if ( preg_match( '/^\d+,\d{2}$/', $price ) ) {
+		return str_replace( ',', '.', $price );
+	}
+	if ( preg_match( '/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/', $price ) ) {
+		return str_replace( ',', '', $price );
+	}
+	if ( preg_match( '/^\d{1,3}(\.\d{3})+,\d{1,2}$|^\d{1,3}(\.\d{3}){2,}$/', $price ) ) {
+		return str_replace( array( '.', ',' ), array( '', '.' ), $price );
+	}
+
+	return '';
 }

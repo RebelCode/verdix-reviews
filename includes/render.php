@@ -24,6 +24,7 @@ function verdix_render_box( $review, $post_id = 0 ) {
 		esc_attr( $bg_color ),
 		esc_attr( $border_color )
 	);
+	$inline_style .= verdix_contrast_vars( $accent_color, $bg_color );
 
 	$global_style = isset( $options['default_style'] ) ? $options['default_style'] : 'default';
 	$box_style    = ! empty( $review['style'] ) ? $review['style'] : $global_style;
@@ -207,6 +208,42 @@ function verdix_lighten_color( $hex, $amount = 0.4 ) {
 	return sprintf( '#%02x%02x%02x', $r, $g, $b );
 }
 
+function verdix_contrast_ratio( $first, $second ) {
+	$light = array();
+	foreach ( array( $first, $second ) as $hex ) {
+		$hex = ltrim( $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		$sum = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+			$channel = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$sum    += $weight * ( $channel <= 0.04045 ? $channel / 12.92 : pow( ( $channel + 0.055 ) / 1.055, 2.4 ) );
+		}
+		$light[] = $sum + 0.05;
+	}
+	return max( $light ) / min( $light );
+}
+
+// Overrides only where the stylesheet's dark-on-light defaults would be unreadable.
+function verdix_contrast_vars( $accent, $bg ) {
+	$vars = '';
+	$text = '#333333';
+
+	if ( verdix_contrast_ratio( $bg, '#ffffff' ) > verdix_contrast_ratio( $bg, $text ) ) {
+		$text  = '#f5f5f5';
+		$vars .= sprintf( ' --sb-text: %s; --sb-muted: #d0d0d0; --sb-head-bg: %s;', $text, verdix_lighten_color( $bg, 0.08 ) );
+	}
+	if ( verdix_contrast_ratio( $accent, '#ffffff' ) < 3 ) {
+		$vars .= ' --sb-accent-text: #111111;';
+	}
+	if ( verdix_contrast_ratio( $accent, $bg ) < 3 ) {
+		$vars .= sprintf( ' --sb-price: %s;', $text );
+	}
+
+	return $vars;
+}
+
 /**
  * Enqueue frontend styles on singular pages that have review data.
  */
@@ -218,7 +255,7 @@ function verdix_enqueue_frontend_styles() {
 	$post_id = get_the_ID();
 	$review  = verdix_get_review( $post_id );
 
-	if ( ! $review || empty( $review['rating'] ) ) {
+	if ( ! verdix_has_rating( $review ) ) {
 		return;
 	}
 
@@ -248,7 +285,7 @@ function verdix_auto_insert_content( $content ) {
 	}
 
 	$review = verdix_get_review( $post_id );
-	if ( ! $review || empty( $review['rating'] ) || ! verdix_can_view_review( $post_id ) ) {
+	if ( ! verdix_has_rating( $review ) || ! verdix_can_view_review( $post_id ) ) {
 		return $content;
 	}
 

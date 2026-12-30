@@ -117,8 +117,8 @@ function verdix_schema_check( $post_id ) {
 		return $issues;
 	}
 
-	if ( empty( $review['rating'] ) ) {
-		$add( 'error', 'rating_missing', __( 'No rating set. Verdix prints no schema until the rating is above zero.', 'verdix-reviews' ) );
+	if ( ! verdix_has_rating( $review ) ) {
+		$add( 'error', 'rating_missing', __( 'No rating set. Add a score, summary, pros or cons to print schema.', 'verdix-reviews' ) );
 		return $issues;
 	}
 
@@ -149,11 +149,11 @@ function verdix_schema_check( $post_id ) {
 
 	$missing = array(
 		'Product'             => array(
-			array( 'offers', 'info', 'offers_missing', __( 'No price set. Add one to be eligible for price information in Product results.', 'verdix-reviews' ) ),
+			array( 'offers', 'info', 'offers_missing', __( 'No price set. Add one as a number, such as 49.99, to be eligible for price information in Product results.', 'verdix-reviews' ) ),
 			array( 'image', 'info', 'image_missing', __( 'No image. Set a featured image; Google recommends one for Product results.', 'verdix-reviews' ) ),
 		),
 		'SoftwareApplication' => array(
-			array( 'offers', 'warning', 'offers_missing', __( 'Software app results require a price. Add one (use 0 for free apps).', 'verdix-reviews' ) ),
+			array( 'offers', 'warning', 'offers_missing', __( 'Software app results require a price. Add one as a number (use 0 for free apps).', 'verdix-reviews' ) ),
 		),
 		'Book'                => array(
 			array( 'author', 'warning', 'book_author_missing', __( 'Add the book author in the type-specific fields.', 'verdix-reviews' ) ),

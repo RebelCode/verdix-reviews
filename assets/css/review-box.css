@@ -23,6 +23,8 @@
 	font-family: inherit;
 	line-height: 1.6;
 	box-sizing: border-box;
+	color: var(--sb-text, inherit);
+	overflow-wrap: anywhere;
 }
 
 .verdix-box *,
@@ -50,7 +52,7 @@
 	padding-left: 22px !important;
 	margin-bottom: 6px !important;
 	font-size: inherit;
-	color: #333;
+	color: var(--sb-text, #333);
 	line-height: 1.6;
 }
 
@@ -69,6 +71,7 @@
 	align-items: center;
 	position: relative;
 	line-height: 1;
+	flex-shrink: 0;
 }
 
 .verdix-box__stars-background {
@@ -81,7 +84,7 @@
 .verdix-box__stars-foreground {
 	position: absolute;
 	top: 0;
-	left: 0;
+	inset-inline-start: 0;
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
@@ -99,7 +102,7 @@
 .verdix-box__rating-value {
 	font-size: 18px;
 	font-weight: 700;
-	color: #333;
+	color: var(--sb-text, #333);
 	display: none; /* Hidden — score is now in the score box */
 }
 
@@ -114,8 +117,12 @@
 	display: inline-block;
 	padding: 10px 32px;
 	background: var(--sb-accent);
-	color: #fff;
+	color: var(--sb-accent-text, #fff);
 	text-decoration: none;
+	text-align: center;
+	text-wrap: balance;
+	max-width: 100%;
+	line-height: 1.4;
 	border-radius: 5px;
 	font-weight: 600;
 	font-size: inherit;
@@ -124,7 +131,7 @@
 
 .verdix-box__cta-button:hover {
 	opacity: 0.85;
-	color: #fff;
+	color: var(--sb-accent-text, #fff);
 	text-decoration: none;
 }
 
@@ -151,12 +158,13 @@
 
 .verdix-box__offer-merchant {
 	flex: 1 1 120px;
+	min-width: 0;
 	font-weight: 600;
 }
 
 .verdix-box__offer-price {
 	font-weight: 700;
-	color: var(--sb-accent);
+	color: var(--sb-price, var(--sb-accent));
 }
 
 .verdix-box__offer .verdix-box__cta-button {
@@ -207,7 +215,7 @@
 	gap: 12px;
 	margin: 0;
 	padding: 15px 20px;
-	background: #f6f6f6;
+	background: var(--sb-head-bg, #f6f6f6);
 	border-bottom: 1px solid var(--sb-border);
 }
 
@@ -224,7 +232,8 @@
 	line-height: 1.2;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: #666;
+	color: var(--sb-muted, #666);
+	text-wrap: balance;
 	margin-bottom: 2px;
 }
 
@@ -232,10 +241,8 @@
 	font-size: 22px;
 	font-weight: 700;
 	line-height: 1.2;
-	color: #1a1a1a;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	color: var(--sb-text, #1a1a1a);
+	text-wrap: balance;
 }
 
 @media (max-width: 480px) {
@@ -245,11 +252,6 @@
 
 	.verdix-style-default .verdix-box__header-left {
 		flex: 1 1 100%;
-	}
-
-	.verdix-style-default .verdix-box__product-name {
-		white-space: normal;
-		overflow-wrap: anywhere;
 	}
 }
 
@@ -262,7 +264,7 @@
 	height: 50px;
 	padding: 0 10px;
 	background: var(--sb-accent);
-	color: #fff;
+	color: var(--sb-accent-text, #fff);
 	font-size: 26px;
 	font-weight: 700;
 	line-height: 1;
@@ -293,7 +295,7 @@
 	flex: 0 0 140px;
 	font-size: 13px;
 	font-weight: 600;
-	color: #333;
+	color: var(--sb-text, #333);
 	text-align: right;
 }
 
@@ -316,7 +318,7 @@
 	flex: 0 0 28px;
 	font-size: 13px;
 	font-weight: 700;
-	color: #333;
+	color: var(--sb-text, #333);
 	text-align: right;
 }
 
@@ -332,7 +334,7 @@
 .verdix-style-default .verdix-box__summary {
 	padding: 15px 20px;
 	border-bottom: 1px solid var(--sb-border);
-	color: #444;
+	color: var(--sb-text, #444);
 	font-size: inherit;
 	margin: 0;
 }
@@ -341,7 +343,7 @@
 	font-size: inherit;
 	font-weight: 700;
 	margin: 0 0 6px;
-	color: #333;
+	color: var(--sb-text, #333);
 }
 
 .verdix-style-default .verdix-box__summary p {
@@ -395,7 +397,7 @@
 
 .verdix-style-default .verdix-box__pros .verdix-box__list-heading,
 .verdix-style-default .verdix-box__cons .verdix-box__list-heading {
-	color: #333;
+	color: var(--sb-text, #333);
 }
 
 /* Green checkmark for pros */
